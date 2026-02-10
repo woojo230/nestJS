@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entity/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user-dto';
+import { UpdateUserDto } from './dto/update-user-dto';
 
 @Injectable()
 export class UsersService {
@@ -21,10 +22,33 @@ export class UsersService {
   }
 
   async findById(id: string): Promise<User | null> {
-    const user = this.userRepository.findOne({ where: { id } });
+    const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException(`해당 ${id}에 대한 정보가 없습니다`);
     }
     return user;
+  }
+
+  async findByUserName(userName: string): Promise<User | null> {
+    const user = await this.userRepository.findOne({
+      where: { userName },
+    });
+    if (!user) {
+      throw new NotFoundException(`해당 ${userName}에 대한 정보가 없습니다`);
+    }
+    return user;
+  }
+
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<User | null> {
+    const user = await this.findById(id);
+    if (!user) {
+      throw new NotFoundException(`해당 ${user}에 대한 정보가 없습니다`);
+    }
+    await this.userRepository.update(id, updateUserDto);
+    return this.findById(id);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.userRepository.delete(id);
   }
 }
