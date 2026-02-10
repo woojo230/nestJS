@@ -5,6 +5,10 @@ import { SignUpDto } from './dto/sign-up.dto';
 import type { Request } from 'express';
 import { AccessTokenGuard } from '../common/guards/access-token.guard';
 import { RefreshTokenGuard } from 'src/common/guards/refresh-token.guard';
+import {
+  GetCurrentUser,
+  GetCurrentUserId,
+} from 'src/common/decorators/get-current-user-id.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -22,17 +26,16 @@ export class AuthController {
 
   @UseGuards(AccessTokenGuard)
   @Get('signout')
-  signOut(@Req() req: Request) {
-    const userId = req.user['sub'];
+  signOut(@GetCurrentUserId() userId: string) {
     this.authService.signOut(userId);
   }
 
   @UseGuards(RefreshTokenGuard)
   @Get('refresh')
-  refreshAllTokens(@Req() req: Request) {
-    const userId = req.user['sub'];
-    const refreshToken = req.user['refreshToken'];
-
+  refreshAllTokens(
+    @GetCurrentUserId() userId: string,
+    @GetCurrentUser('refreshToken') refreshToken: string,
+  ) {
     return this.authService.refreshAllTokens(userId, refreshToken);
   }
 }
