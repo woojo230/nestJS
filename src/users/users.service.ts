@@ -40,10 +40,6 @@ export class UsersService {
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User | null> {
-    const user = await this.findById(id);
-    if (!user) {
-      throw new NotFoundException(`해당 ${user}에 대한 정보가 없습니다`);
-    }
     await this.userRepository.update(id, updateUserDto);
     return this.findById(id);
   }
