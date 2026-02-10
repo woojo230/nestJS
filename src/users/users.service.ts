@@ -21,7 +21,7 @@ export class UsersService {
     return this.userRepository.find();
   }
 
-  async findById(id: string): Promise<User | null> {
+  async findById(id: string): Promise<User> {
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException(`해당 ${id}에 대한 정보가 없습니다`);
@@ -29,19 +29,20 @@ export class UsersService {
     return user;
   }
 
-  async findByUserName(userName: string): Promise<User | null> {
+  async findByUserName(username: string): Promise<User | null> {
     const user = await this.userRepository.findOne({
-      where: { userName },
+      where: { username },
     });
     if (!user) {
-      throw new NotFoundException(`해당 ${userName}에 대한 정보가 없습니다`);
+      throw new NotFoundException(`해당 ${username}에 대한 정보가 없습니다`);
     }
     return user;
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User | null> {
-    await this.userRepository.update(id, updateUserDto);
-    return this.findById(id);
+    const user = await this.findById(id);
+    Object.assign(user, updateUserDto);
+    return this.userRepository.save(user);
   }
 
   async remove(id: string): Promise<void> {

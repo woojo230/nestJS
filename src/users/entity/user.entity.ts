@@ -20,7 +20,7 @@ export class User {
     unique: true,
     nullable: false,
   })
-  userName: string;
+  username: string;
 
   @Column({
     type: 'varchar',
