@@ -33,9 +33,7 @@ export class UsersService {
     const user = await this.userRepository.findOne({
       where: { username },
     });
-    if (!user) {
-      throw new NotFoundException(`해당 ${username}에 대한 정보가 없습니다`);
-    }
+
     return user;
   }
 
